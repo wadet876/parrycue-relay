@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>parrycue:0:boot:0</title></head><body>
+<!--
+  ParryCue relay page. Host this on any https site (for example GitHub Pages).
+  Deadlock's in-game browser panel loads it; the page connects to the ParryCue
+  listener on this PC (http://127.0.0.1:39017) and reports cues by changing its
+  title, which the ParryCue UI mod reads. Nothing is sent anywhere else.
+  The port can be overridden with #port=NNNNN.
+-->
+<script>
+var m = /port=(\d+)/.exec(location.hash), port = m ? m[1] : "39017";
+var tick = 0;
+function set(seq, kind) { document.title = "parrycue:" + seq + ":" + kind + ":" + (tick++); }
+var es = new EventSource("http://127.0.0.1:" + port + "/events");
+es.onmessage = function (e) { var p = e.data.split(" "); set(p[0], p[1] === "hello" ? "hello" : "cue"); };
+es.onerror = function () { document.title = "parrycue:0:down:" + (tick++); };
+setInterval(function () { var t = document.title.split(":"); set(t[1] || 0, "alive"); }, 4000);
+</script></body></html>
